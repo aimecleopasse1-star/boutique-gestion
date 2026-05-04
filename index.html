@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Boutique-Pro V3 Pro - Gestion Experte</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d0f14;
+  --surface:#161920;
+  --surface2:#1e222d;
+  --surface3:#252a37;
+  --border:#2a2f3d;
+  --border2:#333848;
+  --accent:#3b82f6;
+  --accent-dim:#1d3a6e;
+  --green:#22c55e;
+  --green-dim:#14532d;
+  --orange:#f97316;
+  --orange-dim:#7c2d12;
+  --red:#ef4444;
+  --red-dim:#7f1d1d;
+  --yellow:#eab308;
+  --text:#f0f2f7;
+  --text2:#8892a4;
+  --text3:#555f75;
+  --radius:14px;
+  --radius-sm:9px;
+  --shadow:0 4px 24px rgba(0,0,0,.5);
+}
+html,body{height:100%;background:var(--bg)}
+body{font-family:'DM Sans',sans-serif;color:var(--text);max-width:480px;margin:0 auto;padding-bottom:80px;min-height:100%;position:relative}
+
+.hdr{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 16px 12px;position:sticky;top:0;z-index:60;}
+.hdr-row{display:flex;justify-content:space-between;align-items:center}
+.hdr-brand{display:flex;align-items:center;gap:10px}
+.hdr-icon{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.hdr-name{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.hdr-tag{font-size:10px;color:var(--text2);letter-spacing:.06em;text-transform:uppercase;margin-top:1px}
+.hdr-user{font-size:10px;color:var(--accent);margin-top:2px;font-weight:700}
+.hdr-caisse{text-align:right}
+.hdr-caisse-lbl{font-size:10px;color:var(--text2);letter-spacing:.05em;text-transform:uppercase}
+.hdr-caisse-val{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--accent);margin-top:1px}
+
+.topnav{background:var(--surface);border-bottom:1px solid var(--border);display:flex;position:sticky;top:64px;z-index:55;overflow-x:auto;scrollbar-width:none;}
+.topnav::-webkit-scrollbar{display:none}
+.topnav button{flex:1;min-width:80px;padding:12px 8px 10px;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;text-transform:uppercase;letter-spacing:.07em;transition:all .18s;white-space:nowrap;}
+.topnav button.on{color:var(--accent);border-bottom-color:var(--accent)}
+
+.tab{display:none;padding:14px;animation:fadeIn .2s ease}
+.tab.on{display:block}
+@keyframes fadeIn{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+.card-hd{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-hd-left{display:flex;align-items:center;gap:8px}
+.card-hd-icon{font-size:14px}
+.card-hd-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--text2)}
+.card-body{padding:14px}
+
+.field{margin-bottom:12px}
+.field label{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text2);margin-bottom:6px}
+.inp{width:100%;background:var(--surface2);border:1.5px solid var(--border2);border-radius:var(--radius-sm);padding:11px 13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--text);outline:none;transition:border .15s;}
+.inp:focus{border-color:var(--accent)}
+.sel{width:100%;background:var(--surface2);border:1.5px solid var(--border2);border-radius:var(--radius-sm);padding:11px 36px 11px 13px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--text);outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23555f75'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:18px;cursor:pointer;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:13px;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:800;cursor:pointer;transition:opacity .15s,transform .1s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn:active{opacity:.8;transform:scale(.98)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-green{background:var(--green);color:#0d0f14}
+.btn-orange{background:var(--orange);color:#fff}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border2)}
+.btn-red{background:var(--red);color:#fff}
+.btn-row{display:flex;gap:8px}
+.btn-row .btn{flex:1}
+.btn-sm{padding:6px 12px;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:800;cursor:pointer;}
+.btn-sm-accent{background:var(--accent-dim);color:var(--accent)}
+.btn-sm-green{background:var(--green-dim);color:var(--green)}
+.btn-sm-red{background:var(--red-dim);color:var(--red)}
+.btn-sm-ghost{background:var(--surface3);color:var(--text2)}
+
+.qty-wrap{display:flex;align-items:center;justify-content:center;gap:14px;padding:6px 0}
+.qty-btn{width:46px;height:46px;border:none;border-radius:50%;font-size:22px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.qb-minus{background:var(--surface3);color:var(--text)}
+.qb-plus{background:var(--accent);color:#fff}
+.qty-num{font-family:'DM Mono',monospace;font-size:36px;font-weight:500;color:var(--accent);width:52px;text-align:center}
+
+.total-box{background:var(--accent-dim);border:1px solid var(--accent);border-radius:var(--radius-sm);padding:14px;text-align:center;margin:12px 0}
+.total-box-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#93c5fd;margin-bottom:4px}
+.total-box-val{font-family:'DM Mono',monospace;font-size:30px;font-weight:500;color:#fff}
+
+.art-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--border)}
+.art-bar{width:3px;height:38px;border-radius:3px;flex-shrink:0}
+.bar-ok{background:var(--green)}.bar-low{background:var(--yellow)}.bar-out{background:var(--red)}
+.art-info{flex:1;min-width:0}
+.art-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art-meta{font-size:11px;color:var(--text2);margin-top:2px;font-family:'DM Mono',monospace}
+.art-stock{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;flex-shrink:0;min-width:32px;text-align:right}
+.stock-ok{color:var(--green)}.stock-low{color:var(--yellow)}.stock-out{color:var(--red)}
+.art-btns{display:flex;gap:5px;flex-shrink:0;margin-left:4px}
+
+.v-row{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 14px;border-top:1px solid var(--border)}
+.v-nom{font-size:13px;font-weight:700}
+.v-meta{font-size:11px;color:var(--text2);margin-top:2px;font-family:'DM Mono',monospace}
+.v-amt{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--accent);flex-shrink:0;margin-left:10px}
+
+.credit-card{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--orange);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.credit-client{font-size:14px;font-weight:800;color:var(--orange)}
+.credit-detail{font-size:11px;color:var(--text2);margin-top:2px}
+.credit-amt{font-family:'DM Mono',monospace;font-size:18px;font-weight:500;color:var(--orange);text-align:right;margin-bottom:6px}
+
+.bilan-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.bilan-name{font-size:14px;font-weight:800}
+.bilan-sub{font-size:10px;color:var(--text2);font-family:'DM Mono',monospace;margin-top:3px}
+.bilan-total{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;color:var(--text)}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.stat-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text2);margin-bottom:6px}
+.stat-val{font-family:'DM Mono',monospace;font-size:20px;font-weight:500}
+.sv-blue{color:var(--accent)}.sv-green{color:var(--green)}.sv-orange{color:var(--orange)}.sv-red{color:var(--red)}
+
+.alert-box{background:rgba(234,179,8,.07);border:1px solid rgba(234,179,8,.25);border-radius:var(--radius);padding:12px 14px;margin-bottom:12px}
+.alert-title{font-size:12px;font-weight:800;color:var(--yellow);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em}
+.alert-item{font-size:12px;color:#ca8a04;padding:3px 0;display:flex;align-items:center;gap:6px}
+
+.sec-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:8px;padding:0 2px;display:flex;justify-content:space-between;align-items:center}
+.empty{font-size:12px;color:var(--text3);font-style:italic;padding:20px;text-align:center}
+
+#toast-wrap{position:fixed;top:74px;left:0;right:0;max-width:480px;margin:0 auto;padding:0 14px;z-index:999;pointer-events:none}
+.toast{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:12px 16px;border-radius:12px;font-size:13px;font-weight:700;box-shadow:0 8px 32px rgba(0,0,0,.5);opacity:0;transform:translateY(-6px);transition:all .22s;margin-bottom:6px}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.success{border-left:3px solid var(--green)}
+.toast.error{border-left:3px solid var(--red)}
+.toast.info{border-left:3px solid var(--accent)}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-top:none;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px;max-height:88vh;overflow-y:auto}
+.modal-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.modal-icon{font-size:20px;margin-bottom:4px}
+.modal-title{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.modal-sub{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.btn-close{width:32px;height:32px;background:var(--surface2);border:none;border-radius:50%;color:var(--text2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+.badge{display:inline-block;font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;letter-spacing:.04em}
+.badge-cash{background:rgba(59,130,246,.15);color:var(--accent)}
+.badge-credit{background:rgba(249,115,22,.15);color:var(--orange)}
+.badge-remb{background:rgba(34,197,94,.15);color:var(--green)}
+
+.bnav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:60}
+.bnav button{flex:1;padding:10px 4px 8px;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;color:var(--text3);font-family:'DM Sans',sans-serif;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;transition:color .15s}
+.bnav button.on{color:var(--accent)}
+.bnav-ico{font-size:18px;line-height:1}
+.bnav-dot{width:16px;height:2px;background:var(--accent);border-radius:99px;margin-top:2px}
+
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:12px}
+th{text-align:left;padding:8px;background:var(--surface2);color:var(--text2);text-transform:uppercase;font-size:10px}
+td{padding:8px;border-bottom:1px solid var(--border);color:var(--text)}
+
+.login-overlay{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:30px;width:100%;max-width:360px;text-align:center}
+.login-logo{font-size:48px;margin-bottom:10px}
+.login-title{font-size:24px;font-weight:800;margin-bottom:20px}
+
+.export-btn{padding:4px 8px;font-size:10px;background:var(--surface3);border:1px solid var(--border2);border-radius:4px;color:var(--text2);cursor:pointer}
+</style>
+</head>
+<body>
+
+<div id="login-screen" class="login-overlay">
+  <div class="login-card">
+    <div class="login-logo">🏪</div>
+    <div class="login-title">Boutique-Pro V3</div>
+    <div class="field" style="text-align:left"><label>Votre Nom</label><input type="text" id="user-login-name" class="inp" placeholder="Ex: Gérant"></div>
+    <button class="btn btn-accent" onclick="login()">Se connecter</button>
+  </div>
+</div>
+
+<header class="hdr">
+  <div class="hdr-row">
+    <div class="hdr-brand"><div class="hdr-icon">🏪</div><div><div class="hdr-name">Boutique-Pro</div><div id="display-user" class="hdr-user">Utilisateur</div></div></div>
+    <div class="hdr-caisse"><div class="hdr-caisse-lbl">Trésorerie</div><div class="hdr-caisse-val" id="h-treso">0 F</div></div>
+  </div>
+</header>
+
+<nav class="topnav">
+  <button class="on" id="tn-stock" onclick="goTab('stock',this)">Stock</button>
+  <button id="tn-ventes" onclick="goTab('ventes',this)">Ventes</button>
+  <button id="tn-achats" onclick="goTab('achats',this)">Achats</button>
+  <button id="tn-compta" onclick="goTab('compta',this)">Compta</button>
+  <button id="tn-fournisseurs" onclick="goTab('fournisseurs',this)">Fournisseurs</button>
+  <button id="tn-rapport" onclick="goTab('rapport',this)">📊 Rapport</button>
+  <button id="tn-settings" onclick="goTab('settings',this)">⚙️</button>
+</nav>
+
+<div id="toast-wrap"></div>
+
+<!-- ONGLET STOCK -->
+<div id="tab-stock" class="tab on">
+  <div class="card"><div class="card-hd"><span class="card-hd-left"><span class="card-hd-icon">📦</span><span class="card-hd-title">Ajouter un article</span></span></div>
+  <div class="card-body">
+    <div class="field"><label>Nom de l'article</label><input class="inp" id="art-nom" placeholder="Ex: Sardines, Riz…" type="text"></div>
+    <div class="grid2">
+      <div class="field"><label>Prix Achat Moyen (F)</label><input class="inp" id="art-prix-achat" placeholder="0" type="number"></div>
+      <div class="field"><label>Prix Vente (F)</label><input class="inp" id="art-prix-vente" placeholder="0" type="number"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Stock Initial</label><input class="inp" id="art-stock" placeholder="0" type="number"></div>
+      <div class="field"><label>Alerte Stock</label><input class="inp" id="art-alerte" placeholder="5" type="number"></div>
+    </div>
+    <button class="btn btn-green" onclick="ajouterArticle()">➕ Créer l'article</button>
+  </div></div>
+  <div class="alert-box" id="stock-alerts" style="display:none">
+    <div class="alert-title">⚠️ Alertes Stock</div>
+    <div id="stock-alerts-list"></div>
+  </div>
+  <div class="sec-lbl">Articles (<span id="nb-arts">0</span>) <span id="stock-val-total" style="color:var(--accent)">Val: 0 F</span></div>
+  <div class="card"><div id="liste-stock"></div></div>
+</div>
+
+<!-- ONGLET VENTES -->
+<div id="tab-ventes" class="tab">
+  <div class="card"><div class="card-hd"><span class="card-hd-left"><span class="card-hd-icon">💰</span><span class="card-hd-title">Enregistrer une vente</span></span></div>
+  <div class="card-body">
+    <div class="field"><label>Article</label><select class="sel" id="sel-art" onchange="updatePreviewVente()"></select></div>
+    <div class="field"><label>Quantité</label><div class="qty-wrap"><button class="qty-btn qb-minus" onclick="chgQtyVente(-1)">−</button><div class="qty-num" id="qty-disp-vente">1</div><button class="qty-btn qb-plus" onclick="chgQtyVente(1)">+</button></div></div>
+    <div class="field"><label>Caisse</label><select class="sel" id="sel-caisse-vente"></select></div>
+    <div class="total-box"><div class="total-box-lbl">Total à encaisser</div><div class="total-box-val" id="prev-total-vente">0 F</div></div>
+    <div class="btn-row"><button class="btn btn-accent" onclick="validerVente('cash')">💵 Cash</button><button class="btn btn-orange" onclick="openCreditModal()">📋 Crédit</button></div>
+  </div></div>
+  <div class="sec-lbl">Ventes du jour</div>
+  <div class="card"><div id="journal-ventes"></div></div>
+</div>
+
+<!-- ONGLET ACHATS -->
+<div id="tab-achats" class="tab">
+  <div class="card"><div class="card-hd"><span class="card-hd-left"><span class="card-hd-icon">🛒</span><span class="card-hd-title">Nouvel Achat (Entrée Stock)</span></span></div>
+  <div class="card-body">
+    <div class="field"><label>Article</label><select class="sel" id="sel-art-achat"></select></div>
+    <div class="grid2">
+      <div class="field"><label>Quantité</label><input class="inp" id="achat-qte" type="number" placeholder="0"></div>
+      <div class="field"><label>P.U. Achat (F)</label><input class="inp" id="achat-pu" type="number" placeholder="0"></div>
+    </div>
+    <div class="field"><label>Fournisseur</label><select class="sel" id="sel-fournisseur-achat"></select></div>
+    <div class="field"><label>Caisse (si payé cash)</label><select class="sel" id="sel-caisse-achat"></select></div>
+    <div class="btn-row"><button class="btn btn-green" onclick="validerAchat('cash')">💵 Payé Cash</button><button class="btn btn-orange" onclick="validerAchat('credit')">⏳ À Crédit</button></div>
+  </div></div>
+  <div class="sec-lbl">Historique Achats</div>
+  <div class="card"><div id="journal-achats"></div></div>
+</div>
+
+<!-- ONGLET COMPTA -->
+<div id="tab-compta" class="tab">
+  <div class="card"><div class="card-hd"><span class="card-hd-left"><span class="card-hd-icon">📊</span><span class="card-hd-title">Compte de Résultat</span></span><button class="export-btn" onclick="exportComptaPDF()">PDF</button></div>
+  <div class="card-body">
+    <div class="grid2"><div class="field"><label>Mois</label><select class="sel" id="compta-mois" onchange="renderCompta()"></select></div><div class="field"><label>Année</label><select class="sel" id="compta-annee" onchange="renderCompta()"></select></div></div>
+    <div id="resultat-container"></div>
+  </div></div>
+  
+  <div class="card"><div class="card-hd"><span class="card-hd-left"><span class="card-hd-icon">⚖️</span><span class="card-hd-title">Balance Simplifiée</span></span><button class="export-btn" onclick="exportCSV('balance')">CSV</button></div>
+  <div class="card-body" id="balance-container"></div></div>
+</div>
+
+<!-- ONGLET FOURNISSEURS -->
+<div id="tab-fournisseurs" class="tab">
+  <div class="card"><div class="card-hd"><span class="card-hd-left"><span class="card-hd-icon">🤝</span><span class="card-hd-title">Nouveau Fournisseur</span></span></div>
+  <div class="card-body">
+    <div class="field"><label>Nom Fournisseur</label><input class="inp" id="fourn-nom" type="text" placeholder="Ex: Sodicam"></div>
+    <div class="field"><label>Contact</label><input class="inp" id="fourn-contact" type="text" placeholder="Ex: 01020304"></div>
+    <button class="btn btn-accent" onclick="ajouterFournisseur()">➕ Ajouter</button>
+  </div></div>
+  <div class="sec-lbl">Dettes Fournisseurs</div>
+  <div id="liste-fournisseurs"></div>
+</div>
+
+<!-- ONGLET RAPPORT -->
+<div id="tab-rapport" class="tab">
+  <div class="card"><div class="card-body">
+    <div class="grid2"><div class="field"><label>Du</label><input type="date" id="dash-debut" class="inp"></div><div class="field"><label>Au</label><input type="date" id="dash-fin" class="inp"></div></div>
+    <button class="btn btn-accent" onclick="rafraichirDashboard()">Appliquer Filtre</button>
+  </div></div>
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-lbl">Chiffre d'Affaires</div><div class="stat-val sv-blue" id="kpi-ca">0 F</div></div>
+    <div class="stat-card"><div class="stat-lbl">Marge Brute</div><div class="stat-val sv-green" id="kpi-marge-brute">0 F</div></div>
+    <div class="stat-card"><div class="stat-lbl">Dépenses</div><div class="stat-val sv-red" id="kpi-depenses">0 F</div></div>
+    <div class="stat-card"><div class="stat-lbl">Résultat Net</div><div class="stat-val sv-orange" id="kpi-net">0 F</div></div>
+  </div>
+  <div class="card"><div class="card-hd"><span class="card-hd-left">📈 Marge Brute (7j)</span></div><div class="card-body"><canvas id="chart-marge" height="150"></canvas></div></div>
+  <div class="sec-lbl">Bilan Caisses</div><div id="bilan-caisses"></div>
+</div>
+
+<!-- ONGLET SETTINGS -->
+<div id="tab-settings" class="tab">
+  <div class="card"><div class="card-hd"><span class="card-hd-left">🏦 Gestion des Caisses</span></div>
+  <div class="card-body">
+    <div class="grid2"><div class="field"><label>Nom</label><input class="inp" id="set-caisse-nom" type="text"></div><div class="field"><label>Fond</label><input class="inp" id="set-caisse-fond" type="number"></div></div>
+    <button class="btn btn-accent" onclick="ajouterCaisse()">➕ Créer Caisse</button>
+    <div id="liste-caisses-settings" style="margin-top:15px"></div>
+  </div></div>
+  
+  <div class="card"><div class="card-hd"><span class="card-hd-left">📉 Autres Dépenses</span></div>
+  <div class="card-body">
+    <div class="field"><label>Catégorie</label><select class="sel" id="dep-cat"><option value="Loyer">Loyer</option><option value="Electricité">Electricité</option><option value="Salaires">Salaires</option><option value="Transport">Transport</option><option value="Divers">Divers</option></select></div>
+    <div class="field"><label>Description</label><input class="inp" id="dep-desc" type="text"></div>
+    <div class="grid2"><div class="field"><label>Montant</label><input class="inp" id="dep-montant" type="number"></div><div class="field"><label>Caisse</label><select class="sel" id="dep-caisse"></select></div></div>
+    <button class="btn btn-red" onclick="ajouterDepense()">💸 Enregistrer Dépense</button>
+  </div></div>
+
+  <div class="card"><div class="card-hd"><span class="card-hd-left">💾 Sauvegarde & Export</span></div>
+  <div class="card-body">
+    <button class="btn btn-ghost" onclick="exportBackup()" style="margin-bottom:10px">📥 Exporter Backup (JSON)</button>
+    <button class="btn btn-ghost" onclick="importBackup()">📤 Importer Backup</button>
+    <div id="backup-history" style="margin-top:10px; font-size:11px; color:var(--text3)"></div>
+  </div></div>
+  
+  <button class="btn btn-red" onclick="localStorage.clear();location.reload()">⚠️ Réinitialiser TOUT</button>
+</div>
+
+<nav class="bnav">
+  <button class="on" id="bn-stock" onclick="goTabBottom('stock',this)"><span class="bnav-ico">📦</span>Stock<div class="bnav-dot"></div></button>
+  <button id="bn-ventes" onclick="goTabBottom('ventes',this)"><span class="bnav-ico">💰</span>Ventes</button>
+  <button id="bn-achats" onclick="goTabBottom('achats',this)"><span class="bnav-ico">🛒</span>Achats</button>
+  <button id="bn-compta" onclick="goTabBottom('compta',this)"><span class="bnav-ico">⚖️</span>Compta</button>
+  <button id="bn-fournisseurs" onclick="goTabBottom('fournisseurs',this)"><span class="bnav-ico">🤝</span>Fourn.</button>
+  <button id="bn-rapport" onclick="goTabBottom('rapport',this)"><span class="bnav-ico">📊</span>Rapport</button>
+</nav>
+
+<!-- MODALS -->
+<div class="overlay" id="modal-credit" onclick="if(event.target===this)closeModal('credit')">
+  <div class="modal">
+    <div class="modal-hd"><div><div class="modal-sub">Vente à Crédit</div><div class="modal-title" id="credit-art-nom">—</div></div><button class="btn-close" onclick="closeModal('credit')">✕</button></div>
+    <div class="total-box" style="background:var(--orange-dim);border-color:var(--orange)"><div class="total-box-lbl" style="color:var(--orange)">Dette Client</div><div class="total-box-val" id="credit-total-prev">0 F</div></div>
+    <div class="field"><label>Nom du Client</label><input class="inp" id="nom-client" type="text" placeholder="Nom du client"></div>
+    <button class="btn btn-orange" onclick="validerVente('credit')">Confirmer le Crédit</button>
+  </div>
+</div>
+
+<div class="overlay" id="modal-remb-client" onclick="if(event.target===this)closeModal('remb-client')">
+  <div class="modal">
+    <div class="modal-hd"><div><div class="modal-sub">Encaisser Crédit Client</div><div class="modal-title" id="remb-client-nom">—</div></div><button class="btn-close" onclick="closeModal('remb-client')">✕</button></div>
+    <div class="total-box"><div class="total-box-lbl">Reste à payer</div><div class="total-box-val" id="remb-client-reste">0 F</div></div>
+    <div class="field"><label>Montant Versé</label><input class="inp" id="remb-client-montant" type="number"></div>
+    <div class="field"><label>Caisse</label><select class="sel" id="remb-client-caisse"></select></div>
+    <button class="btn btn-green" onclick="validerRembClient()">✅ Encaisser</button>
+  </div>
+</div>
+
+<div class="overlay" id="modal-pay-fourn" onclick="if(event.target===this)closeModal('pay-fourn')">
+  <div class="modal">
+    <div class="modal-hd"><div><div class="modal-sub">Payer Fournisseur</div><div class="modal-title" id="pay-fourn-nom">—</div></div><button class="btn-close" onclick="closeModal('pay-fourn')">✕</button></div>
+    <div class="total-box" style="background:var(--red-dim);border-color:var(--red)"><div class="total-box-lbl">Dette actuelle</div><div class="total-box-val" id="pay-fourn-dette">0 F</div></div>
+    <div class="field"><label>Montant à payer</label><input class="inp" id="pay-fourn-montant" type="number"></div>
+    <div class="field"><label>Caisse (débitée)</label><select class="sel" id="pay-fourn-caisse"></select></div>
+    <button class="btn btn-red" onclick="validerPayFourn()">💸 Payer</button>
+  </div>
+</div>
+
+<script>
+// === BASE DE DONNÉES ===
+let db = JSON.parse(localStorage.getItem('boutique_pro_v3_pro')) || {
+  user: null,
+  articles: [],
+  ventes: [],
+  achats: [],
+  depenses: [],
+  caisses: [],
+  fournisseurs: [],
+  backups: []
+};
+
+let evolutionChart = null;
+let currentQtyVente = 1;
+
+function save(){ 
+  localStorage.setItem('boutique_pro_v3_pro', JSON.stringify(db)); 
+  // Rappel de sauvegarde quotidienne
+  const lastBackup = localStorage.getItem('last_backup_date');
+  const today = new Date().toISOString().slice(0,10);
+  if(lastBackup !== today) {
+    toast("💡 N'oubliez pas d'exporter votre sauvegarde ce soir !", "info");
+  }
+}
+
+function fmt(n){ return new Intl.NumberFormat('fr-FR').format(n); }
+function toast(msg, type='info'){
+  const w = document.getElementById('toast-wrap');
+  const t = document.createElement('div');
+  t.className = `toast show ${type}`;
+  t.textContent = msg;
+  w.appendChild(t);
+  setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(),300); }, 3000);
+}
+
+// === AUTH ===
+function login(){
+  const name = document.getElementById('user-login-name').value.trim();
+  if(!name) return toast("Entrez votre nom", "error");
+  db.user = name;
+  save();
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('display-user').textContent = name;
+  init();
+}
+
+function checkAuth(){
+  if(db.user){
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('display-user').textContent = db.user;
+    init();
+  }
+}
+
+// === NAVIGATION ===
+function goTab(id, btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('tab-'+id).classList.add('on');
+  document.querySelectorAll('.topnav button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.bnav button').forEach(b=>b.classList.remove('on'));
+  const bBtn = document.getElementById('bn-'+id);
+  if(bBtn) bBtn.classList.add('on');
+  render();
+}
+function goTabBottom(id, btn){
+  const tBtn = document.getElementById('tn-'+id);
+  if(tBtn) goTab(id, tBtn);
+}
+
+function openModal(id){ document.getElementById('modal-'+id).classList.add('open'); }
+function closeModal(id){ document.getElementById('modal-'+id).classList.remove('open'); }
+
+// === ARTICLES ===
+function ajouterArticle(){
+  const nom = document.getElementById('art-nom').value.trim();
+  const pa = parseInt(document.getElementById('art-prix-achat').value) || 0;
+  const pv = parseInt(document.getElementById('art-prix-vente').value) || 0;
+  const st = parseInt(document.getElementById('art-stock').value) || 0;
+  const al = parseInt(document.getElementById('art-alerte').value) || 5;
+  if(!nom) return toast("Nom requis", "error");
+  
+  db.articles.push({
+    id: Date.now(),
+    nom,
+    prixAchat: pa,
+    prixVente: pv,
+    stock: st,
+    alerte: al,
+    user: db.user,
+    date: new Date().toISOString()
+  });
+  save(); render();
+  document.getElementById('art-nom').value='';
+  toast("Article ajouté", "success");
+}
+
+function supprimerArticle(id){
+  if(confirm("Supprimer cet article ?")){
+    db.articles = db.articles.filter(a=>a.id!==id);
+    save(); render();
+  }
+}
+
+// === VENTES ===
+function chgQtyVente(v){
+  currentQtyVente = Math.max(1, currentQtyVente + v);
+  document.getElementById('qty-disp-vente').textContent = currentQtyVente;
+  updatePreviewVente();
+}
+
+function updatePreviewVente(){
+  const id = parseInt(document.getElementById('sel-art').value);
+  const art = db.articles.find(a=>a.id===id);
+  if(art){
+    document.getElementById('prev-total-vente').textContent = fmt(art.prixVente * currentQtyVente) + ' F';
+  }
+}
+
+function openCreditModal(){
+  const id = parseInt(document.getElementById('sel-art').value);
+  const art = db.articles.find(a=>a.id===id);
+  if(!art) return toast("Sélectionnez un article", "error");
+  document.getElementById('credit-art-nom').textContent = art.nom + ' (x' + currentQtyVente + ')';
+  document.getElementById('credit-total-prev').textContent = fmt(art.prixVente * currentQtyVente) + ' F';
+  openModal('credit');
+}
+
+function validerVente(type){
+  const idArt = parseInt(document.getElementById('sel-art').value);
+  const art = db.articles.find(a=>a.id===idArt);
+  const idCaisse = parseInt(document.getElementById('sel-caisse-vente').value);
+  const caisse = db.caisses.find(c=>c.id===idCaisse);
+  
+  if(!art) return toast("Article ?", "error");
+  if(art.stock < currentQtyVente) return toast("Stock insuffisant", "error");
+  if(type === 'cash' && !caisse) return toast("Caisse ?", "error");
+
+  let client = "";
+  if(type === 'credit'){
+    client = document.getElementById('nom-client').value.trim();
+    if(!client) return toast("Nom client ?", "error");
+  }
+
+  const total = art.prixVente * currentQtyVente;
+  const marge = (art.prixVente - art.prixAchat) * currentQtyVente;
+
+  db.ventes.push({
+    id: Date.now(),
+    type,
+    idArt,
+    nom: art.nom,
+    qte: currentQtyVente,
+    pu: art.prixVente,
+    pa: art.prixAchat,
+    total,
+    marge,
+    client,
+    idCaisse: type==='cash' ? idCaisse : null,
+    caisseNom: type==='cash' ? caisse.nom : null,
+    date: new Date().toISOString().slice(0,10),
+    h: new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}),
+    user: db.user
+  });
+
+  art.stock -= currentQtyVente;
+  if(type === 'cash') caisse.solde += total;
+
+  save(); render();
+  if(type === 'credit') closeModal('credit');
+  toast("Vente enregistrée", "success");
+  currentQtyVente = 1;
+  document.getElementById('qty-disp-vente').textContent = 1;
+  updatePreviewVente();
+}
+
+// === ACHATS ===
+function validerAchat(type){
+  const idArt = parseInt(document.getElementById('sel-art-achat').value);
+  const art = db.articles.find(a=>a.id===idArt);
+  const qte = parseInt(document.getElementById('achat-qte').value);
+  const pu = parseInt(document.getElementById('achat-pu').value);
+  const idFourn = parseInt(document.getElementById('sel-fournisseur-achat').value);
+  const fourn = db.fournisseurs.find(f=>f.id===idFourn);
+  const idCaisse = parseInt(document.getElementById('sel-caisse-achat').value);
+  const caisse = db.caisses.find(c=>c.id===idCaisse);
+
+  if(!art || !qte || !pu || !fourn) return toast("Remplissez tout", "error");
+  if(type === 'cash' && !caisse) return toast("Caisse ?", "error");
+
+  const total = qte * pu;
+
+  // Mise à jour Prix Achat Moyen
+  const ancienStock = art.stock;
+  const ancienPA = art.prixAchat;
+  if(ancienStock + qte > 0){
+    art.prixAchat = Math.round(((ancienStock * ancienPA) + (qte * pu)) / (ancienStock + qte));
+  }
+  art.stock += qte;
+
+  db.achats.push({
+    id: Date.now(),
+    type,
+    idArt,
+    nomArt: art.nom,
+    qte,
+    pu,
+    total,
+    idFourn,
+    nomFourn: fourn.nom,
+    date: new Date().toISOString().slice(0,10),
+    user: db.user
+  });
+
+  if(type === 'cash'){
+    caisse.solde -= total;
+  } else {
+    fourn.dette = (fourn.dette || 0) + total;
+  }
+
+  save(); render();
+  toast("Achat enregistré", "success");
+  document.getElementById('achat-qte').value = '';
+  document.getElementById('achat-pu').value = '';
+}
+
+// === FOURNISSEURS ===
+function ajouterFournisseur(){
+  const nom = document.getElementById('fourn-nom').value.trim();
+  const contact = document.getElementById('fourn-contact').value.trim();
+  if(!nom) return toast("Nom ?", "error");
+  db.fournisseurs.push({ id:Date.now(), nom, contact, dette:0 });
+  save(); render();
+  document.getElementById('fourn-nom').value='';
+  document.getElementById('fourn-contact').value='';
+}
+
+function openPayFourn(id){
+  const f = db.fournisseurs.find(x=>x.id===id);
+  document.getElementById('pay-fourn-nom').textContent = f.nom;
+  document.getElementById('pay-fourn-dette').textContent = fmt(f.dette) + ' F';
+  document.getElementById('pay-fourn-montant').value = f.dette;
+  window.currentFournId = id;
+  openModal('pay-fourn');
+}
+
+function validerPayFourn(){
+  const amt = parseInt(document.getElementById('pay-fourn-montant').value);
+  const idCaisse = parseInt(document.getElementById('pay-fourn-caisse').value);
+  const caisse = db.caisses.find(c=>c.id===idCaisse);
+  const fourn = db.fournisseurs.find(f=>f.id===window.currentFournId);
+
+  if(!amt || !caisse || !fourn) return toast("Erreur", "error");
+  
+  fourn.dette -= amt;
+  caisse.solde -= amt;
+  
+  db.depenses.push({
+    id: Date.now(),
+    cat: 'Paiement Fournisseur',
+    desc: 'Paiement à ' + fourn.nom,
+    montant: amt,
+    idCaisse,
+    date: new Date().toISOString().slice(0,10),
+    user: db.user
+  });
+
+  save(); render();
+  closeModal('pay-fourn');
+  toast("Paiement effectué", "success");
+}
+
+// === CAISSES & DEPENSES ===
+function ajouterCaisse(){
+  const nom = document.getElementById('set-caisse-nom').value.trim();
+  const fond = parseInt(document.getElementById('set-caisse-fond').value) || 0;
+  if(!nom) return toast("Nom ?", "error");
+  db.caisses.push({ id:Date.now(), nom, fond, solde:fond });
+  save(); render();
+}
+
+function ajouterDepense(){
+  const cat = document.getElementById('dep-cat').value;
+  const desc = document.getElementById('dep-desc').value.trim();
+  const amt = parseInt(document.getElementById('dep-montant').value);
+  const idCaisse = parseInt(document.getElementById('dep-caisse').value);
+  const caisse = db.caisses.find(c=>c.id===idCaisse);
+
+  if(!desc || !amt || !caisse) return toast("Remplissez tout", "error");
+
+  db.depenses.push({
+    id: Date.now(),
+    cat,
+    desc,
+    montant: amt,
+    idCaisse,
+    date: new Date().toISOString().slice(0,10),
+    user: db.user
+  });
+  caisse.solde -= amt;
+  save(); render();
+  document.getElementById('dep-desc').value='';
+  document.getElementById('dep-montant').value='';
+  toast("Dépense enregistrée", "success");
+}
+
+// === COMPTA & BALANCE ===
+function renderCompta(){
+  const mois = parseInt(document.getElementById('compta-mois').value);
+  const annee = parseInt(document.getElementById('compta-annee').value);
+  
+  const filter = (item) => {
+    const d = new Date(item.date);
+    return d.getMonth() === mois && d.getFullYear() === annee;
+  };
+
+  const v = db.ventes.filter(filter);
+  const d = db.depenses.filter(filter);
+  
+  const ca = v.reduce((s,x)=>s+x.total, 0);
+  const cmv = v.reduce((s,x)=>s+(x.pa * x.qte), 0);
+  const margeBrute = ca - cmv;
+  const totalDep = d.reduce((s,x)=>s+x.montant, 0);
+  const net = margeBrute - totalDep;
+
+  document.getElementById('resultat-container').innerHTML = `
+    <table>
+      <tr><td>Chiffre d'Affaires (Ventes)</td><td style="text-align:right">${fmt(ca)} F</td></tr>
+      <tr><td>Coût Marchandises Vendues (CMV)</td><td style="text-align:right;color:var(--red)">- ${fmt(cmv)} F</td></tr>
+      <tr style="font-weight:800;background:var(--surface3)"><td>MARGE BRUTE</td><td style="text-align:right;color:var(--green)">${fmt(margeBrute)} F</td></tr>
+      <tr><td>Total Charges / Dépenses</td><td style="text-align:right;color:var(--red)">- ${fmt(totalDep)} F</td></tr>
+      <tr style="font-weight:900;background:var(--accent-dim)"><td>RÉSULTAT NET</td><td style="text-align:right">${fmt(net)} F</td></tr>
+    </table>
+  `;
+  
+  renderBalance();
+}
+
+function renderBalance(){
+  const treso = db.caisses.reduce((s,c)=>s+c.solde, 0);
+  const stockVal = db.articles.reduce((s,a)=>s+(a.stock * a.prixAchat), 0);
+  const dettesClients = db.ventes.filter(v=>v.type==='credit').reduce((s,v)=>s+v.total, 0); // Simplifié
+  const dettesFourn = db.fournisseurs.reduce((s,f)=>s+f.dette, 0);
+
+  document.getElementById('balance-container').innerHTML = `
+    <table>
+      <thead><tr><th>Compte</th><th style="text-align:right">Solde</th></tr></thead>
+      <tr><td>Trésorerie (Caisses)</td><td style="text-align:right;color:var(--accent)">${fmt(treso)} F</td></tr>
+      <tr><td>Stock (Valorisé au P.A.)</td><td style="text-align:right;color:var(--green)">${fmt(stockVal)} F</td></tr>
+      <tr><td>Clients (Créances)</td><td style="text-align:right;color:var(--orange)">${fmt(dettesClients)} F</td></tr>
+      <tr><td>Fournisseurs (Dettes)</td><td style="text-align:right;color:var(--red)">- ${fmt(dettesFourn)} F</td></tr>
+    </table>
+  `;
+}
+
+// === DASHBOARD ===
+function rafraichirDashboard(){
+  let debut = document.getElementById('dash-debut').value;
+  let fin = document.getElementById('dash-fin').value;
+  
+  const filter = (item) => (!debut || item.date >= debut) && (!fin || item.date <= fin);
+  
+  const v = db.ventes.filter(filter);
+  const d = db.depenses.filter(filter);
+  
+  const ca = v.reduce((s,x)=>s+x.total, 0);
+  const marge = v.reduce((s,x)=>s+x.marge, 0);
+  const dep = d.reduce((s,x)=>s+x.montant, 0);
+  const net = marge - dep;
+
+  document.getElementById('kpi-ca').textContent = fmt(ca) + ' F';
+  document.getElementById('kpi-marge-brute').textContent = fmt(marge) + ' F';
+  document.getElementById('kpi-depenses').textContent = fmt(dep) + ' F';
+  document.getElementById('kpi-net').textContent = fmt(net) + ' F';
+
+  // Chart
+  const jours = [];
+  for(let i=6; i>=0; i--){
+    let dt = new Date(); dt.setDate(dt.getDate()-i);
+    jours.push(dt.toISOString().slice(0,10));
+  }
+  const dataMarge = jours.map(j => db.ventes.filter(x=>x.date===j).reduce((s,x)=>s+x.marge, 0));
+
+  if(evolutionChart) evolutionChart.destroy();
+  evolutionChart = new Chart(document.getElementById('chart-marge'), {
+    type:'line',
+    data:{ labels:jours.map(j=>j.slice(8,10)+'/'+j.slice(5,7)), datasets:[{label:'Marge Brute', data:dataMarge, borderColor:'#22c55e', tension:0.3, fill:true, backgroundColor:'rgba(34,197,94,0.1)'}] },
+    options:{ plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, ticks:{color:'#555f75'}}, x:{ticks:{color:'#555f75'}}} }
+  });
+
+  // Bilan Caisses
+  document.getElementById('bilan-caisses').innerHTML = db.caisses.map(c => `
+    <div class="bilan-card">
+      <div><div class="bilan-name">${c.nom}</div><div class="bilan-sub">Initial: ${fmt(c.fond)} F</div></div>
+      <div class="bilan-total">${fmt(c.solde)} F</div>
+    </div>
+  `).join('');
+}
+
+// === EXPORTS & BACKUP ===
+function exportBackup(){
+  const data = JSON.stringify(db);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `BoutiquePro_Backup_${date}.json`;
+  a.click();
+  
+  localStorage.setItem('last_backup_date', date);
+  db.backups.unshift({ date: new Date().toLocaleString(), size: (data.length/1024).toFixed(1) + ' KB' });
+  if(db.backups.length > 7) db.backups.pop();
+  save(); render();
+  toast("Sauvegarde téléchargée", "success");
+}
+
+function importBackup(){
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.json';
+  inp.onchange = e => {
+    const file = e.target.files[0];
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        if(confirm("Écraser les données actuelles par cette sauvegarde ?")){
+          db = imported;
+          save(); location.reload();
+        }
+      } catch(err) { toast("Fichier invalide", "error"); }
+    };
+    reader.readAsText(file);
+  };
+  inp.click();
+}
+
+function exportCSV(type){
+  let csv = "Date;Libellé;Montant\n";
+  if(type === 'balance'){
+    csv = "Compte;Solde\n";
+    const treso = db.caisses.reduce((s,c)=>s+c.solde, 0);
+    const stockVal = db.articles.reduce((s,a)=>s+(a.stock * a.prixAchat), 0);
+    csv += `Trésorerie;${treso}\nStock;${stockVal}\n`;
+  }
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `Export_${type}.csv`; a.click();
+}
+
+async function exportComptaPDF(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.text("Boutique-Pro V3 - Compte de Résultat", 20, 20);
+  doc.autoTable({
+    startY: 30,
+    head: [['Rubrique', 'Montant (F)']],
+    body: [
+      ['Chiffre d\'Affaires', fmt(db.ventes.reduce((s,x)=>s+x.total,0))],
+      ['Marge Brute', fmt(db.ventes.reduce((s,x)=>s+x.marge,0))],
+      ['Total Dépenses', fmt(db.depenses.reduce((s,x)=>s+x.montant,0))]
+    ]
+  });
+  doc.save("Compte_Resultat.pdf");
+}
+
+// === RENDER GLOBAL ===
+function render(){
+  // Selects
+  const optArts = db.articles.map(a=>`<option value="${a.id}">${a.nom} (Stock: ${a.stock})</option>`).join('');
+  document.getElementById('sel-art').innerHTML = optArts;
+  document.getElementById('sel-art-achat').innerHTML = optArts;
+  
+  const optCaisses = db.caisses.map(c=>`<option value="${c.id}">${c.nom}</option>`).join('');
+  document.getElementById('sel-caisse-vente').innerHTML = optCaisses;
+  document.getElementById('sel-caisse-achat').innerHTML = optCaisses;
+  document.getElementById('dep-caisse').innerHTML = optCaisses;
+  document.getElementById('remb-client-caisse').innerHTML = optCaisses;
+  document.getElementById('pay-fourn-caisse').innerHTML = optCaisses;
+
+  const optFourn = db.fournisseurs.map(f=>`<option value="${f.id}">${f.nom}</option>`).join('');
+  document.getElementById('sel-fournisseur-achat').innerHTML = optFourn;
+
+  // Stock
+  document.getElementById('nb-arts').textContent = db.articles.length;
+  const valTotal = db.articles.reduce((s,a)=>s+(a.stock * a.prixAchat), 0);
+  document.getElementById('stock-val-total').textContent = 'Val: ' + fmt(valTotal) + ' F';
+  
+  const alerts = db.articles.filter(a => a.stock <= a.alerte);
+  if(alerts.length){
+    document.getElementById('stock-alerts').style.display = 'block';
+    document.getElementById('stock-alerts-list').innerHTML = alerts.map(a => `<div class="alert-item">❌ ${a.nom} : ${a.stock} restants (Alerte à ${a.alerte})</div>`).join('');
+  } else {
+    document.getElementById('stock-alerts').style.display = 'none';
+  }
+
+  document.getElementById('liste-stock').innerHTML = db.articles.map(a => {
+    const cls = a.stock===0 ? 'out' : (a.stock <= a.alerte ? 'low' : 'ok');
+    return `
+      <div class="art-row">
+        <div class="art-bar bar-${cls}"></div>
+        <div class="art-info">
+          <div class="art-name">${a.nom}</div>
+          <div class="art-meta">PA: ${fmt(a.prixAchat)} F · PV: ${fmt(a.prixVente)} F</div>
+        </div>
+        <div class="art-stock stock-${cls}">${a.stock}</div>
+        <div class="art-btns">
+          <button class="btn-sm btn-sm-red" onclick="supprimerArticle(${a.id})">🗑</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Ventes du jour
+  const today = new Date().toISOString().slice(0,10);
+  const vToday = db.ventes.filter(v=>v.date===today).reverse();
+  document.getElementById('journal-ventes').innerHTML = vToday.length ? vToday.map(v => `
+    <div class="v-row">
+      <div>
+        <div class="v-nom">${v.nom} <span class="badge badge-${v.type}">${v.type.toUpperCase()}</span></div>
+        <div class="v-meta">${v.qte} x ${fmt(v.pu)} F · ${v.h} · Par ${v.user}</div>
+      </div>
+      <div class="v-amt">${fmt(v.total)} F</div>
+    </div>
+  `).join('') : '<p class="empty">Aucune vente aujourd\'hui</p>';
+
+  // Achats
+  document.getElementById('journal-achats').innerHTML = [...db.achats].reverse().slice(0,10).map(a => `
+    <div class="v-row">
+      <div>
+        <div class="v-nom">${a.nomArt} <span class="badge badge-cash">${a.type.toUpperCase()}</span></div>
+        <div class="v-meta">${a.qte} x ${fmt(a.pu)} F · De ${a.nomFourn}</div>
+      </div>
+      <div class="v-amt" style="color:var(--green)">${fmt(a.total)} F</div>
+    </div>
+  `).join('');
+
+  // Fournisseurs
+  document.getElementById('liste-fournisseurs').innerHTML = db.fournisseurs.length ? db.fournisseurs.map(f => `
+    <div class="credit-card">
+      <div><div class="credit-client">${f.nom}</div><div class="credit-detail">${f.contact || 'Pas de contact'}</div></div>
+      <div style="text-align:right">
+        <div class="credit-amt">${fmt(f.dette)} F</div>
+        ${f.dette > 0 ? `<button class="btn-sm btn-sm-red" onclick="openPayFourn(${f.id})">💸 Payer</button>` : '✅ À jour'}
+      </div>
+    </div>
+  `).join('') : '<p class="empty">Aucun fournisseur enregistré</p>';
+
+  // Trésorerie
+  const tresoTotal = db.caisses.reduce((s,c)=>s+c.solde, 0);
+  document.getElementById('h-treso').textContent = fmt(tresoTotal) + ' F';
+
+  // Settings
+  document.getElementById('liste-caisses-settings').innerHTML = db.caisses.map(c => `
+    <div class="v-row" style="padding:8px 0">
+      <div><div class="v-nom">${c.nom}</div><div class="v-meta">Solde: ${fmt(c.solde)} F</div></div>
+      <button class="btn-sm btn-sm-red" onclick="db.caisses=db.caisses.filter(x=>x.id!==${c.id});save();render()">🗑</button>
+    </div>
+  `).join('');
+
+  document.getElementById('backup-history').innerHTML = 'Historique backups :<br>' + db.backups.map(b=>`• ${b.date} (${b.size})`).join('<br>');
+
+  renderCompta();
+  rafraichirDashboard();
+}
+
+function init(){
+  // Remplir les mois/années pour la compta
+  const mSelect = document.getElementById('compta-mois');
+  const moisFr = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+  mSelect.innerHTML = moisFr.map((m,i)=>`<option value="${i}" ${new Date().getMonth()===i?'selected':''}>${m}</option>`).join('');
+  
+  const aSelect = document.getElementById('compta-annee');
+  const annee = new Date().getFullYear();
+  aSelect.innerHTML = [annee-1, annee, annee+1].map(a=>`<option value="${a}" ${annee===a?'selected':''}>${a}</option>`).join('');
+
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('dash-fin').value = today;
+  const monthAgo = new Date(); monthAgo.setDate(1);
+  document.getElementById('dash-debut').value = monthAgo.toISOString().slice(0,10);
+
+  render();
+}
+
+checkAuth();
+</script>
+</body>
+</html>
